@@ -2103,6 +2103,7 @@ name = "rustyengine"
 version = "0.1.0"
 dependencies = [
  "engine",
+ "winit",
 ]
 
 [[package]]

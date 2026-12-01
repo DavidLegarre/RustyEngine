@@ -5,6 +5,7 @@ edition = "2024"
 
 [dependencies]
 engine = { path = "crates/engine" }
+winit = "0.30.13"
 
 [workspace]
 members = ["crates/engine"]

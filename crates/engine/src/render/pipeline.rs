@@ -1,6 +1,9 @@
 use std::error::Error;
 
-use crate::render::{instance::InstanceRaw, vertex::Vertex};
+use crate::{
+    asset::texture::TextureObject,
+    render::{instance::InstanceRaw, vertex::Vertex},
+};
 
 pub fn create_pipeline(
     device: &wgpu::Device,
@@ -21,6 +24,13 @@ pub fn create_pipeline(
     let pipeline = device.create_render_pipeline(&wgpu::RenderPipelineDescriptor {
         label: Some("Render Pipeline"),
         layout: Some(&pipeline_layout),
+        depth_stencil: Some(wgpu::DepthStencilState {
+            format: TextureObject::DEPTH_FORMAT,
+            depth_write_enabled: Some(true),
+            depth_compare: Some(wgpu::CompareFunction::Less), // 1.
+            stencil: wgpu::StencilState::default(),           // 2.
+            bias: wgpu::DepthBiasState::default(),
+        }),
         vertex: wgpu::VertexState {
             module: &shader,
             entry_point: Some("vs_main"),
@@ -46,7 +56,6 @@ pub fn create_pipeline(
             unclipped_depth: false,
             conservative: false,
         },
-        depth_stencil: None,
         multisample: wgpu::MultisampleState::default(),
         multiview_mask: None,
         cache: None,

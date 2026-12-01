@@ -1,10 +1,11 @@
 use std::error::Error;
 
+use crate::asset::texture::TextureObject;
+
 pub struct Swapchain {
     surface: wgpu::Surface<'static>,
     config: wgpu::SurfaceConfiguration,
-    #[allow(dead_code)] // depth chapter arrives here, not in Renderer
-    depth: Option<wgpu::Texture>,
+    pub depth: TextureObject,
 }
 
 impl Swapchain {
@@ -18,11 +19,12 @@ impl Swapchain {
             .get_default_config(adapter, size.width, size.height)
             .ok_or("Failed to get default surface configuration")?;
         surface.configure(device, &config);
-
+        let depth_texture_dto =
+            TextureObject::create_depth_texture(device, &config, "depth_texture");
         Ok(Self {
             surface,
             config,
-            depth: None,
+            depth: depth_texture_dto,
         })
     }
 
@@ -47,6 +49,7 @@ impl Swapchain {
         self.config.width = width;
         self.config.height = height;
         self.surface.configure(device, &self.config);
+        self.depth = TextureObject::create_depth_texture(device, &self.config, "depth_texture");
     }
 
     pub fn acquire(&self, device: &wgpu::Device) -> Option<wgpu::SurfaceTexture> {

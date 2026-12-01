@@ -30,10 +30,17 @@ pub const INDICES: &[u16] = &[0, 1, 4, 1, 2, 4, 2, 3, 4];
 #[derive(Copy, Clone, Debug, bytemuck::Pod, bytemuck::Zeroable)]
 pub struct Vertex {
     position: [f32; 3],
-    tex_coords: [f32; 2], // NEW!
+    tex_coords: [f32; 2],
 }
 
 impl Vertex {
+    pub fn new(position: [f32; 3], tex_coords: [f32; 2]) -> Self {
+        return Self {
+            position,
+            tex_coords,
+        };
+    }
+
     pub fn desc() -> wgpu::VertexBufferLayout<'static> {
         wgpu::VertexBufferLayout {
             array_stride: std::mem::size_of::<Vertex>() as wgpu::BufferAddress,

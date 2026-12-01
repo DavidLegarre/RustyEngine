@@ -1,5 +1,9 @@
 pub mod camera;
+mod demo;
+pub mod draw;
+pub mod frame;
 pub mod gpu;
+pub mod graphics;
 pub mod instance;
 pub mod mesh;
 pub mod pipeline;

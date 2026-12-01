@@ -86,6 +86,22 @@ pub fn render_pentagon(camera: &Camera) -> (Frame, TextureData) {
     });
     let view = target.create_view(&wgpu::TextureViewDescriptor::default());
 
+    let depth = device.create_texture(&wgpu::TextureDescriptor {
+        label: Some("offscreen depth"),
+        size: wgpu::Extent3d {
+            width: SIZE,
+            height: SIZE,
+            depth_or_array_layers: 1,
+        },
+        mip_level_count: 1,
+        sample_count: 1,
+        dimension: wgpu::TextureDimension::D2,
+        format: TextureObject::DEPTH_FORMAT,
+        usage: wgpu::TextureUsages::RENDER_ATTACHMENT,
+        view_formats: &[],
+    });
+    let depth_view = depth.create_view(&wgpu::TextureViewDescriptor::default());
+
     let readback = device.create_buffer(&wgpu::BufferDescriptor {
         label: Some("readback buffer"),
         size: (SIZE * SIZE * 4) as wgpu::BufferAddress,
@@ -106,7 +122,14 @@ pub fn render_pentagon(camera: &Camera) -> (Frame, TextureData) {
                     store: wgpu::StoreOp::Store,
                 },
             })],
-            depth_stencil_attachment: None,
+            depth_stencil_attachment: Some(wgpu::RenderPassDepthStencilAttachment {
+                view: &depth_view,
+                depth_ops: Some(wgpu::Operations {
+                    load: wgpu::LoadOp::Clear(1.0),
+                    store: wgpu::StoreOp::Store,
+                }),
+                stencil_ops: None,
+            }),
             timestamp_writes: None,
             occlusion_query_set: None,
             ..Default::default()

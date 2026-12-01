@@ -1,3 +1,5 @@
+use wgpu::util::DeviceExt;
+
 // NEW!
 #[repr(C)]
 #[derive(Copy, Clone, bytemuck::Pod, bytemuck::Zeroable)]
@@ -65,5 +67,34 @@ impl Instance {
                 * cgmath::Matrix4::from(self.rotation))
             .into(),
         }
+    }
+}
+
+/// Instance data uploaded once and bound to vertex slot 1.
+pub struct InstanceBuffer {
+    buffer: wgpu::Buffer,
+    count: u32,
+}
+
+impl InstanceBuffer {
+    pub fn new(device: &wgpu::Device, instances: &[Instance]) -> Self {
+        let data = instances.iter().map(Instance::to_raw).collect::<Vec<_>>();
+        let buffer = device.create_buffer_init(&wgpu::util::BufferInitDescriptor {
+            label: Some("Instance Buffer"),
+            contents: bytemuck::cast_slice(&data),
+            usage: wgpu::BufferUsages::VERTEX,
+        });
+        Self {
+            buffer,
+            count: instances.len() as u32,
+        }
+    }
+
+    pub fn bind(&self, pass: &mut wgpu::RenderPass<'_>) {
+        pass.set_vertex_buffer(1, self.buffer.slice(..));
+    }
+
+    pub fn count(&self) -> u32 {
+        self.count
     }
 }

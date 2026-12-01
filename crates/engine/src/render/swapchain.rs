@@ -1,11 +1,12 @@
 use std::error::Error;
 
 use crate::asset::texture::TextureObject;
+use crate::render::frame::Frame;
 
 pub struct Swapchain {
     surface: wgpu::Surface<'static>,
     config: wgpu::SurfaceConfiguration,
-    pub depth: TextureObject,
+    depth: TextureObject,
 }
 
 impl Swapchain {
@@ -52,15 +53,24 @@ impl Swapchain {
         self.depth = TextureObject::create_depth_texture(device, &self.config, "depth_texture");
     }
 
-    pub fn acquire(&self, device: &wgpu::Device) -> Option<wgpu::SurfaceTexture> {
+    pub fn acquire(&self, device: &wgpu::Device) -> Option<Frame> {
         match self.surface.get_current_texture() {
-            wgpu::CurrentSurfaceTexture::Success(t) => Some(t),
-            wgpu::CurrentSurfaceTexture::Suboptimal(t) => Some(t),
+            wgpu::CurrentSurfaceTexture::Success(t)
+            | wgpu::CurrentSurfaceTexture::Suboptimal(t) => {
+                let view = t
+                    .texture
+                    .create_view(&wgpu::TextureViewDescriptor::default());
+                Some(Frame { texture: t, view })
+            }
             wgpu::CurrentSurfaceTexture::Outdated | wgpu::CurrentSurfaceTexture::Lost => {
                 self.surface.configure(device, &self.config);
                 None
             }
             _ => None,
         }
+    }
+
+    pub fn depth_view(&self) -> &wgpu::TextureView {
+        &self.depth.view
     }
 }
